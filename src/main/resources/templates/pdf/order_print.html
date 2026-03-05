@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <style>
+        * {
+            font-size: 10pt ;
+            font-family: 'Roboto', sans-serif !important;
+        }
+
+        td,
+        th,
+        tr,
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            max-width: 70mm;
+        }
+
+        td.name,
+        th.name {
+            word-break: break-word;
+            text-align: left;
+            font-weight: 400;
+        }
+
+
+        td.qty,
+        th.qty {
+            width: 10mm !important;
+            max-width: 10mm !important;
+        }
+
+        td.price,
+        th.price {
+            width: 15mm;
+            max-width: 15mm;
+        }
+        .pname {
+            width: 20mm
+        }
+
+        td.total,
+        th.total {
+            width: 15mm;
+            max-width: 15mm;
+        }
+
+        .centered {
+            text-align: center;
+            align-content: center;
+        }
+
+        .ticket {
+            width: 62mm;
+            max-width: 62mm;
+        }
+
+        img {
+            max-width: inherit;
+            width: inherit;
+        }
+
+        @media print {
+            .hidden-print,
+            .hidden-print * {
+                display: none !important;
+            }
+            .ticket {
+                width: 62mm !important;
+                max-width: 62mm !important;
+            }
+        }
+
+        @page {
+            size: 80mm auto;
+            margin-top: 0!important;
+            margin-left: 3mm;
+        }
+
+
+        table tr.pt-3 td {
+            padding-top: 10px;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        table tr.border-top th, table tr.border-top td, div.border-top {
+            border-top: 0.1mm solid;
+        }
+
+        .ver-top {
+            vertical-align: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="ticket">
+    <p class="centered">
+        <br/><b style="font-size: 11pt" th:utext="${shopName}"></b>
+        <br/><span>SDT: <span th:text="${shopPhone}"></span></span>
+        <br/><span th:utext="${shopAddress}"></span>
+    </p>
+
+
+
+    <div class="border-top"></div>
+
+    <table class="ticket">
+        <tr>
+            <td style="font-weight: bold" colspan="4" class="centered">
+                 <span th:switch="${orderStatus}">
+                    <span th:case="'return'" class="centered">HÓA ĐƠN TRẢ HÀNG</span>
+                    <span th:case="'complete'" class="centered">HÓA ĐƠN BÁN HÀNG</span>
+                    <span th:case="'processing'" class="centered">HÓA ĐƠN TẠM TÍNH</span>
+                    <span th:case="*" class="centered">HÓA ĐƠN BÁN HÀNG</span>
+                </span>
+            </td>
+        </tr>
+        <tr>
+            <td style="font-weight: bold" colspan="4" class="centered"><span th:text="${orderCode}"></span> - <span th:text="${orderCreateTime}"></span></td>
+        </tr>
+        <tr th:if="${userName != '' && userName != null}">
+            <td colspan="4" >Thu ngân: <span th:text="${userName}"></span></td>
+        </tr>
+        <tr th:if="${customerName != '' && customerName != null}">
+            <td colspan="4" >Khách hàng: <span th:text="${customerName}"></span></td>
+        </tr>
+        <tr  th:if="${customerPhone != '' && customerPhone != null}">
+            <td colspan="4" >Số điện thoại: <span th:text="${customerPhone}"></span></td>
+        </tr>
+    </table>
+
+
+
+    <div class="border-top"></div>
+
+
+    <div class="ticket">
+        <table>
+            <thead>
+
+            </thead>
+            <tbody>
+            <tr>
+                <td class="price text-left ">Đơn giá</td>
+                <td class="qty centered ">SL</td>
+                <td class="total text-right ">Tổng tiền</td>
+            </tr>
+
+            <th:block th:each="detail,iter : ${details}">
+                <tr style="margin-bottom: 10px">
+                    <td class="pname" style="font-weight: 400;" colspan="3">
+                        <span th:text="${iter.index + 1}"></span>. <span th:text="${detail.productName}"></span>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="font-weight: 400; padding-left: 10px" class="price text-left ver-top pname" >
+                        <span th:text="${detail.price}"></span>
+                    </td>
+                    <td style="font-weight: 400" class="qty centered ver-top pname">
+                        <span th:text="${detail.qty}"></span>
+                    </td>
+                    <td style="font-weight: 400" class="total text-right ver-top pname" th:text="${detail.totalPrice}"></td>
+                </tr>
+            </th:block>
+
+
+
+            </tbody>
+        </table>
+        <table class="border-top">
+            <tr class="border-top">
+                <th class="name" style="font-size: 12pt;">Thành tiền</th>
+                <th colspan="1" class="text-right" style="font-size: 12pt; font-weight: 400;white-space: nowrap;" th:text="${subTotal}"></th>
+            </tr>
+            <tr th:if="${promotionTotal != '' && promotionTotal != null}">
+                <th  class="name" style="font-size: 12pt;">Khuyến mãi</th>
+                <th colspan="1" class="text-right" style="font-size: 12pt; font-weight: 400" th:text="'-' + ${promotionTotal}"></th>
+            </tr>
+            <tr class="border-top">
+                <th class="name" style="font-size: 12pt;">Tổng cộng</th>
+                <th colspan="1" class="text-right" style="font-size: 12pt; font-weight: 400; white-space: nowrap;" th:text="${orderTotal}"></th>
+            </tr>
+        </table>
+        <div style="display: flex; flex-direction: row; text-align:center; margin-top: 10px;margin-left: 40px ">
+            <div style="width: 70%" th:if="${qrImg != ''}">
+                <img th:src="${qrImg}" style="height: 6cm; width: auto" alt="Logo" />
+            </div>
+
+        </div>
+
+        <div class="border-top"></div>
+        <div style="margin: 10pt; text-align: center; font-weight: 500">
+            <p>Cảm ơn quý khách và hẹn gặp lại</p>
+        </div>
+        <div>
+            <p class="centered">Powered by <b><span th:text="${branchName}"></span></b></p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
